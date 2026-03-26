@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>WAVERAT V2 • FULL FEATURE</title>
+    <style>
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI','Inter',sans-serif}
+        body{background:#000;min-height:100vh;overflow:hidden}
+        /* APP LAYOUT */
+        .app{display:flex;height:100vh;width:100%;position:relative}
+        /* SIDEBAR */
+        .sidebar{
+            position:fixed;top:0;left:-280px;width:280px;height:100%;
+            background:#0a0a0a;border-right:1px solid #222;
+            padding:20px 12px;transition:0.3s ease;z-index:1000;
+            display:flex;flex-direction:column;gap:8px;overflow-y:auto
+        }
+        .sidebar.open{left:0}
+        .logo{display:flex;align-items:center;gap:10px;padding:10px;margin-bottom:20px;border-bottom:1px solid #222}
+        .logo-circle{width:40px;height:40px;border-radius:50%;background:#1a1a1a;border:2px solid #ff4444;overflow:hidden}
+        .logo-circle img{width:100%;height:100%;object-fit:cover}
+        .logo-text{color:#fff;font-weight:700;font-size:1.2rem}
+        .logo-text span{color:#ff4444}
+        .nav-item{padding:10px 14px;border-radius:12px;color:#aaa;cursor:pointer;transition:0.2s;font-size:0.9rem}
+        .nav-item:hover{background:#1a1a1a;color:#fff}
+        .nav-item.active{background:#1a1a1a;color:#ff4444;border-left:3px solid #ff4444}
+        /* MAIN */
+        .main{flex:1;display:flex;flex-direction:column;overflow:hidden;margin-left:0;transition:0.3s}
+        .top-bar{display:flex;justify-content:space-between;align-items:center;padding:12px 20px;border-bottom:1px solid #222;background:#000}
+        .menu-toggle{font-size:24px;color:#fff;cursor:pointer;width:40px;height:40px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:#111;border:1px solid #333}
+        .menu-toggle:hover{background:#ff4444;color:#fff}
+        .stats{display:flex;gap:20px}
+        .stat{text-align:center}
+        .stat-num{color:#ff4444;font-size:1.3rem;font-weight:700}
+        .stat-label{color:#666;font-size:0.7rem}
+        .content-area{padding:20px;overflow-y:auto;flex:1}
+        .card{background:#0a0a0a;border:1px solid #222;border-radius:20px;padding:18px;margin-bottom:18px}
+        .card-title{color:#fff;font-size:1rem;font-weight:600;margin-bottom:12px;border-left:3px solid #ff4444;padding-left:10px}
+        input,select{width:100%;padding:10px 14px;background:#111;border:1px solid #333;border-radius:12px;color:#fff;margin-bottom:10px;outline:none}
+        input:focus{border-color:#ff4444}
+        .btn{width:100%;padding:10px;background:#ff4444;border:none;border-radius:12px;color:#fff;font-weight:600;cursor:pointer}
+        .btn-outline{background:transparent;border:1px solid #ff4444;color:#ff4444}
+        .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+        .badge{display:inline-block;padding:3px 8px;border-radius:20px;font-size:0.7rem;background:#1a1a1a;color:#aaa}
+        .target-item{background:#0f0f0f;border:1px solid #222;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+        .target-info h4{color:#fff;font-size:0.9rem}
+        .target-info p{color:#666;font-size:0.65rem;margin-top:3px}
+        .target-actions{display:flex;gap:6px;flex-wrap:wrap}
+        .icon-btn{background:#1a1a1a;border:1px solid #333;border-radius:20px;padding:4px 10px;color:#fff;font-size:0.7rem;cursor:pointer}
+        .icon-btn:hover{background:#ff4444;border-color:#ff4444}
+        .modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.9);display:none;align-items:center;justify-content:center;z-index:2000}
+        .modal-content{background:#111;border:1px solid #333;border-radius:24px;padding:25px;width:90%;max-width:350px;text-align:center}
+        .modal-content h3{color:#fff;margin-bottom:12px}
+        .flex{display:flex;gap:10px;margin-top:15px;justify-content:center}
+        .overlay{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);display:none;z-index:999}
+        .overlay.show{display:block}
+    </style>
+</head>
+<body>
+<div class="app">
+    <!-- SIDEBAR -->
+    <div class="sidebar" id="sidebar">
+        <div class="logo">
+            <div class="logo-circle"><img src="kontol.jpg" onerror="this.src='https://placehold.co/100/ff4444/fff?text=W'"></div>
+            <div class="logo-text">WAVERAT<span> V2</span></div>
+        </div>
+        <div class="nav-item active" data-page="dashboard">📊 DASHBOARD</div>
+        <div class="nav-item" data-page="targets">🎯 TARGETS</div>
+        <div class="nav-item" data-page="generate">🔗 GENERATE</div>
+        <div class="nav-item" data-page="features">⚡ FEATURES</div>
+        <div class="nav-item" data-page="logs">📜 LOGS</div>
+        <div class="nav-item" data-page="settings">⚙️ SETTINGS</div>
+    </div>
+    <div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+    <div class="main">
+        <div class="top-bar">
+            <div class="menu-toggle" onclick="toggleSidebar()">⋮</div>
+            <div class="stats">
+                <div class="stat"><div class="stat-num" id="totalTargets">0</div><div class="stat-label">TOTAL</div></div>
+                <div class="stat"><div class="stat-num" id="onlineTargets">0</div><div class="stat-label">ONLINE</div></div>
+                <div class="stat"><div class="stat-num" id="lockedTargets">0</div><div class="stat-label">LOCKED</div></div>
+            </div>
+            <span class="badge" id="sessionStatus">ACTIVE</span>
+        </div>
+        <div class="content-area" id="contentArea"></div>
+    </div>
+</div>
+<div class="modal" id="modal"><div class="modal-content"><h3 id="modalTitle"></h3><p id="modalMsg"></p><div class="flex"><button class="btn" onclick="closeModal()">OK</button></div></div></div>
+
+<script>
+    let targets = JSON.parse(localStorage.getItem('waverat_targets')) || [];
+    let logs = JSON.parse(localStorage.getItem('waverat_logs')) || [];
+    let settings = JSON.parse(localStorage.getItem('waverat_settings')) || { autoLock: true };
+    
+    function saveData(){ localStorage.setItem('waverat_targets',JSON.stringify(targets));localStorage.setItem('waverat_logs',JSON.stringify(logs));localStorage.setItem('waverat_settings',JSON.stringify(settings));updateStats(); }
+    function addLog(a,d){ logs.unshift({time:new Date().toLocaleString(),action:a,detail:d});if(logs.length>100)logs.pop();saveData(); }
+    function updateStats(){ document.getElementById('totalTargets').innerText=targets.length;document.getElementById('onlineTargets').innerText=targets.filter(t=>t.online).length;document.getElementById('lockedTargets').innerText=targets.filter(t=>t.locked).length; }
+    function showModal(t,m){ document.getElementById('modalTitle').innerText=t;document.getElementById('modalMsg').innerText=m;document.getElementById('modal').style.display='flex'; }
+    function closeModal(){ document.getElementById('modal').style.display='none'; }
+    function toggleSidebar(){ document.getElementById('sidebar').classList.toggle('open');document.getElementById('overlay').classList.toggle('show'); }
+    function closeSidebar(){ document.getElementById('sidebar').classList.remove('open');document.getElementById('overlay').classList.remove('show'); }
+    
+    function generateLink(){
+        let name=document.getElementById('genName')?.value.trim();if(!name){showModal('ERROR','Masukkan nama target');return;}
+        let id=Math.random().toString(36).substring(2,10)+Date.now().toString(36);
+        let link=`${window.location.origin}?id=${id}&name=${encodeURIComponent(name)}`;
+        targets.push({id,name,ip:'-',device:'-',online:false,locked:false,camera:false,mic:false,location:null,timestamp:new Date().toISOString()});
+        saveData();addLog('GENERATE',`Link untuk ${name} dibuat`);
+        showModal('LINK GENERATED',`Kirim ke target:\n${link}\n\nTarget akan terhubung setelah klik link`);
+        if(document.getElementById('genName')) document.getElementById('genName').value='';
+        renderDashboard();
+    }
+    
+    function actionTarget(id,act){
+        let t=targets.find(x=>x.id===id);if(!t)return;
+        if(act==='lock'){t.locked=true;addLog('LOCK',`${t.name} terkunci`);showModal('SUCCESS',`${t.name} terkunci`);}
+        else if(act==='unlock'){t.locked=false;addLog('UNLOCK',`${t.name} terbuka`);showModal('SUCCESS',`${t.name} terbuka`);}
+        else if(act==='kill'){t.online=false;addLog('KILL',`${t.name} diputus`);showModal('SUCCESS',`${t.name} diputus`);}
+        else if(act==='restart'){addLog('RESTART',`${t.name} restart`);showModal('SUCCESS',`${t.name} restart`);}
+        else if(act==='spam'){addLog('SPAM',`${t.name} di-spam`);showModal('SUCCESS',`Spam dikirim ke ${t.name}`);}
+        else if(act==='screenshot'){addLog('SCREENSHOT',`Screenshot ${t.name} diambil`);showModal('INFO',`Screenshot ${t.name} berhasil`);}
+        else if(act==='camera'){addLog('CAMERA',`Akses kamera ${t.name}`);showModal('INFO',`Kamera ${t.name} diakses`);}
+        else if(act==='location'){addLog('LOCATION',`Lokasi ${t.name}`);showModal('LOCATION',`Lat:${t.location?.lat||'-'} Lng:${t.location?.lng||'-'}`);}
+        else if(act==='sms'){addLog('SMS',`SMS ke ${t.name}`);showModal('SUCCESS',`SMS terkirim ke ${t.name}`);}
+        else if(act==='call'){addLog('CALL',`Panggilan ke ${t.name}`);showModal('SUCCESS',`Panggilan ke ${t.name}`);}
+        else if(act==='file'){addLog('FILE',`File dari ${t.name}`);showModal('INFO',`File list dari ${t.name}`);}
+        else if(act==='clipboard'){addLog('CLIPBOARD',`Clipboard ${t.name}`);showModal('INFO',`Clipboard: "Data terenkripsi"`);}
+        saveData();renderTargetsPage();renderDashboard();
+    }
+    
+    function deleteTarget(id){ let t=targets.find(x=>x.id===id);targets=targets.filter(x=>x.id!==id);addLog('DELETE',`Target ${t?.name} dihapus`);saveData();renderTargetsPage();renderDashboard(); }
+    
+    function runFeature(f){
+        let msgs={cryptor:'Enkripsi file berhasil',keylogger:'Keylogger aktif',ransomware:'Ransomware diaktifkan',worm:'Worm menyebar',botnet:'Botnet command dikirim',phishing:'Link phishing dibuat',ddos:'DDOS dimulai',infograbber:'Data target diambil',micrecord:'Mikrofon aktif',vnc:'Remote screen aktif',passwordgrabber:'Password digrab',cookiestealer:'Cookie diambil',backdoor:'Backdoor terpasang',rootkit:'Rootkit terpasang'};
+        showModal('FEATURE', msgs[f]||`${f.toUpperCase()} dijalankan`);
+        addLog('FEATURE',`Fitur ${f} dijalankan`);
+    }
+    
+    function renderDashboard(){
+        let online=targets.filter(t=>t.online).length;
+        let locked=targets.filter(t=>t.locked).length;
+        let recent=targets.slice(0,5);
+        document.getElementById('contentArea').innerHTML=`
+            <div class="card"><div class="card-title">📈 STATISTIK</div><div class="grid-2">
+                <div><div class="stat-num" style="font-size:1.8rem">${targets.length}</div><div class="stat-label">TOTAL TARGET</div></div>
+                <div><div class="stat-num" style="font-size:1.8rem;color:#44ff44">${online}</div><div class="stat-label">ONLINE</div></div>
+                <div><div class="stat-num" style="font-size:1.8rem;color:#ff4444">${locked}</div><div class="stat-label">LOCKED</div></div>
+                <div><div class="stat-num" style="font-size:1.8rem">${logs.length}</div><div class="stat-label">ACTIVITY</div></div>
+            </div></div>
+            <div class="card"><div class="card-title">🕒 RECENT TARGETS</div>${recent.map(t=>`<div class="target-item" style="padding:10px"><div><b>${t.name}</b> <span class="badge">${t.online?'ONLINE':'OFFLINE'}</span></div><button class="icon-btn" onclick="actionTarget('${t.id}','lock')">LOCK</button></div>`).join('')||'<div class="badge">Belum ada target</div>'}</div>
+            <div class="card"><div class="card-title">⚡ QUICK ACTIONS</div><div class="grid-2"><button class="btn" onclick="document.querySelector('[data-page=\"generate\"]').click()">GENERATE LINK</button><button class="btn-outline btn" onclick="runFeature('cryptor')">CRYPTOR</button><button class="btn-outline btn" onclick="runFeature('keylogger')">KEYLOGGER</button><button class="btn-outline btn" onclick="runFeature('ddos')">DDOS</button></div></div>`;
+    }
+    
+    function renderTargetsPage(){
+        document.getElementById('contentArea').innerHTML=`<div class="card"><div class="card-title">🎯 ALL TARGETS (${targets.length})</div>${targets.map(t=>`
+            <div class="target-item"><div><h4>${t.name}</h4><p>IP:${t.ip||'-'} | ${t.online?'🟢 ONLINE':'⚫ OFFLINE'} | ${t.locked?'🔒 LOCKED':'🔓 FREE'}</p></div>
+            <div class="target-actions"><button class="icon-btn" onclick="actionTarget('${t.id}','lock')">LOCK</button><button class="icon-btn" onclick="actionTarget('${t.id}','unlock')">UNLOCK</button><button class="icon-btn" onclick="actionTarget('${t.id}','kill')">KILL</button><button class="icon-btn" onclick="actionTarget('${t.id}','restart')">RESTART</button><button class="icon-btn" onclick="actionTarget('${t.id}','spam')">SPAM</button><button class="icon-btn" onclick="actionTarget('${t.id}','screenshot')">SS</button><button class="icon-btn" onclick="actionTarget('${t.id}','camera')">CAM</button><button class="icon-btn" onclick="actionTarget('${t.id}','location')">LOC</button><button class="icon-btn" onclick="actionTarget('${t.id}','sms')">SMS</button><button class="icon-btn" onclick="actionTarget('${t.id}','call')">CALL</button><button class="icon-btn" onclick="actionTarget('${t.id}','file')">FILE</button><button class="icon-btn" onclick="actionTarget('${t.id}','clipboard')">CLIP</button><button class="icon-btn" style="background:#330000" onclick="deleteTarget('${t.id}')">DEL</button></div></div>`).join('')||'<div class="badge">Belum ada target</div>'}</div>`;
+    }
+    
+    function renderGenerate(){
+        document.getElementById('contentArea').innerHTML=`
+            <div class="card"><div class="card-title">🔗 GENERATE LINK</div><input type="text" id="genName" placeholder="NAMA TARGET"><button class="btn" onclick="generateLink()">GENERATE LINK</button><div class="badge" style="margin-top:12px">Link akan mengirim data target setelah diklik</div></div>
+            <div class="card"><div class="card-title">📋 LAST GENERATED</div>${targets.slice(0,5).map(t=>`<div class="target-item"><div><b>${t.name}</b> <span class="badge">${t.timestamp?.split('T')[0]}</span></div></div>`).join('')||'<div class="badge">Belum ada</div>'}</div>`;
+    }
+    
+    function renderFeatures(){
+        let ft=['Cryptor','Keylogger','Ransomware','Worm','Botnet','Phishing','DDoS','Info Grabber','Mic Record','VNC','Password Grabber','Cookie Stealer','Backdoor','Rootkit','Screen Capture','USB Spread'];
+        document.getElementById('contentArea').innerHTML=`<div class="card"><div class="card-title">⚡ FULL FEATURES (${ft.length})</div><div class="grid-2">${ft.map(f=>`<button class="btn-outline btn" onclick="runFeature('${f.toLowerCase().replace(/ /g,'')}')">${f}</button>`).join('')}</div><div class="badge" style="margin-top:12px">Semua fitur aktif untuk target terhubung</div></div>`;
+    }
+    
+    function renderLogs(){
+        document.getElementById('contentArea').innerHTML=`<div class="card"><div class="card-title">📜 ACTIVITY LOGS</div>${logs.map(l=>`<div class="target-item"><div><b>${l.action}</b><p>${l.detail} | ${l.time}</p></div></div>`).join('')||'<div class="badge">Belum ada aktivitas</div>'}</div>`;
+    }
+    
+    function renderSettings(){
+        document.getElementById('contentArea').innerHTML=`
+            <div class="card"><div class="card-title">⚙️ SETTINGS</div><div class="flex"><button class="btn" onclick="clearData()">CLEAR ALL DATA</button><button class="btn-outline btn" onclick="toggleAutoLock()">${settings.autoLock?'DISABLE AUTO LOCK':'ENABLE AUTO LOCK'}</button></div></div>`;
+    }
+    function toggleAutoLock(){ settings.autoLock=!settings.autoLock;saveData();renderSettings();showModal('SETTINGS',`Auto Lock ${settings.autoLock?'ON':'OFF'}`);}
+    function clearData(){ if(confirm('Hapus semua target dan log?')){targets=[];logs=[];saveData();renderDashboard();showModal('CLEAR','Semua data dihapus');} }
+    
+    // NAVIGATION
+    document.querySelectorAll('.nav-item').forEach(i=>{
+        i.onclick=()=>{
+            document.querySelectorAll('.nav-item').forEach(x=>x.classList.remove('active'));
+            i.classList.add('active');
+            closeSidebar();
+            let p=i.getAttribute('data-page');
+            if(p==='dashboard')renderDashboard();
+            else if(p==='targets')renderTargetsPage();
+            else if(p==='generate')renderGenerate();
+            else if(p==='features')renderFeatures();
+            else if(p==='logs')renderLogs();
+            else if(p==='settings')renderSettings();
+        };
+    });
+    
+    // HANDLE DATA DARI EXECUTOR
+    function handleExecutorData(){
+        const params=new URLSearchParams(window.location.search);
+        const id=params.get('id');
+        const data=params.get('data');
+        if(id && data){
+            try{
+                let info=JSON.parse(decodeURIComponent(data));
+                let t=targets.find(x=>x.id===id);
+                if(t){
+                    t.ip=info.ip||'-'; t.device=info.device?.platform||'-'; t.location=info.location||null;
+                    t.camera=info.camera||false; t.mic=info.mic||false; t.online=true; t.timestamp=new Date().toISOString();
+                    if(settings.autoLock) t.locked=true;
+                    saveData(); addLog('CONNECT',`${t.name} terhubung | IP:${t.ip}`);
+                    showModal('TARGET CONNECTED',`${t.name} berhasil terhubung!`);
+                }
+                window.history.replaceState({},'',window.location.pathname);
+            }catch(e){}
+        }
+    }
+    handleExecutorData();
+    renderDashboard();
+    updateStats();
+</script>
+</body>
+  </html>
